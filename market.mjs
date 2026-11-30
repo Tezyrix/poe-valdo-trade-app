@@ -10,7 +10,7 @@ const jewelRefreshInterval = 60 * 60_000;
 const pending = new Map();
 const snapshotJobs = new Map();
 const jewelJobs = new Map();
-const userAgent = process.env.VALDO_USER_AGENT || 'ValdoObservatory/0.2 (local PoE economy comparator)';
+const userAgent = process.env.VALDO_USER_AGENT || 'PoEMapPriceChecker/0.2 (+https://github.com/Tezyrix/poe-valdo-trade-app)';
 let queue = Promise.resolve();
 
 function retryDelay(header) {

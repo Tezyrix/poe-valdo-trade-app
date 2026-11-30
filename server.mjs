@@ -50,7 +50,7 @@ async function refreshMarket() {
 const host = process.env.VALDO_HOST || '127.0.0.1';
 const port = Number(process.env.PORT || 3000);
 createServer(handleRequest).listen(port, host, () => {
-  console.log(`Valdo Observatory listening on ${host}:${port}`);
+  console.log(`PoE Map Price Checker listening on ${host}:${port}`);
   void refreshMarket();
   setInterval(refreshMarket, refreshInterval).unref();
 });
