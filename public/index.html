@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Valdo Observatory</title>
+  <meta name="description" content="Compare Path of Exile Valdo maps by reward and modifiers.">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <header><div class="wrap masthead"><h1>Valdo</h1><span>PATH OF EXILE · ECONOMY</span></div></header>
+  <main class="wrap">
+    <section class="panel" aria-labelledby="board">
+      <div class="toolbar"><h2 id="board">Map Rankings</h2>
+        <div class="actions">
+          <details id="columns"><summary>Columns</summary><div class="column-menu">
+            <div id="column-options" role="group" aria-label="Visible columns"></div>
+            <button type="button" id="reset-columns">Reset columns</button>
+          </div></details>
+          <button id="demo" type="button">Demo</button><select id="league" aria-label="League" disabled><option>poe.ninja Leagues</option></select><button id="refresh" type="button">Refresh prices</button>
+        </div>
+      </div>
+      <p id="status" role="status">Loading leagues…</p>
+      <div class="filters market-filters">
+        <label>Search<input id="query" type="search" placeholder="Map, reward, or item type"></label>
+        <div class="slider-filter">
+          <div class="slider-heading">
+            <label for="budget">Budget (div)</label>
+            <input class="slider-limit" id="budget-limit" aria-label="Exact budget limit (div)" type="number" min="0" step="any" placeholder="No limit">
+          </div>
+          <input id="budget" type="range" min="0" max="1" step="1" value="1" aria-valuetext="No limit">
+          <div class="slider-scale" aria-hidden="true"><span>0 div</span><span>100 div → No limit</span></div>
+        </div>
+        <div class="slider-filter">
+          <div class="slider-heading">
+            <label for="max">Max difficulty</label>
+            <input class="slider-limit" id="max-limit" aria-label="Exact difficulty limit (points)" type="number" min="1" step="1" placeholder="No limit">
+          </div>
+          <input id="max" type="range" min="1" max="2" step="1" value="2" aria-valuetext="No limit">
+          <div class="slider-scale" aria-hidden="true"><span>1 pt</span><span>No limit</span></div>
+        </div>
+        <label>Reward risk<select id="gamble"><option value="">Any</option><option>Gamble</option><option>Roll-sensitive</option><option>Unflagged</option><option>Unknown</option></select></label>
+      </div>
+      <div class="checks">
+        <label><input id="void" type="checkbox" checked> Hide maps with detected Void mods</label>
+        <label><input id="profitable" type="checkbox"> Profitable only</label>
+        <label><input id="liquid" type="checkbox"> At least 2 map listings</label>
+      </div>
+      <details id="weight-settings">
+        <summary>Difficulty weights</summary>
+        <div class="weight-panel">
+          <fieldset>
+            <legend>Map modifiers</legend>
+            <div class="modifier-controls">
+              <label>Find a modifier<input type="search" id="weight-search" placeholder="Search text or group"></label>
+              <label>Modifier group<select id="weight-group"><option value="">All groups</option></select></label>
+              <label class="weight-hide"><input type="checkbox" id="weight-customized"> Individual changes only</label>
+            </div>
+            <p id="weight-count" role="status"></p>
+            <ul class="modifier-list" id="weight-modifiers" tabindex="0" aria-label="Modifier weights"></ul>
+          </fieldset>
+          <details class="group-weights">
+            <summary>Group defaults</summary>
+            <div id="weight-defaults" class="weight-defaults"></div>
+          </details>
+          <div class="weight-actions">
+            <button type="button" id="reset-weights">Reset weights and exclusions</button>
+            <p id="weight-status" role="status"></p>
+          </div>
+        </div>
+      </details>
+      <div class="table-scroll" tabindex="0" aria-label="Valdo map rankings">
+        <table><thead><tr id="headings"></tr></thead><tbody id="rows"></tbody></table>
+      </div>
+      <p id="count" class="table-footer"></p>
+    </section>
+    <section class="panel lower">
+      <details id="manual"><summary>Add a trade entry</summary>
+        <form id="entry">
+          <div class="filters">
+            <label>Map name<input name="mapName" required maxlength="150"></label>
+            <label>Reward<input name="reward" required maxlength="150"></label>
+            <label>Cost (div)<input name="cost" required type="number" min="0" step="any"></label>
+            <label>Foil value (div)<input name="value" required type="number" min="0" step="any"></label>
+            <label>Reward item type<input name="rewardType" maxlength="80" placeholder="e.g. Belt or Jewel"></label>
+            <label>Reward base<input name="rewardBase" maxlength="100" placeholder="e.g. Heavy Belt"></label>
+            <label>Reward risk<select name="gamble"><option value="">Unknown</option><option>Gamble</option><option>Roll-sensitive</option><option>Unflagged</option></select></label>
+          </div>
+          <label>Map modifiers (one per line, in English)<textarea name="mods" rows="3" maxlength="4000"></textarea></label>
+          <label>Trade listing link (optional)<input name="link" type="url" placeholder="https://www.pathofexile.com/trade/search/…"></label>
+          <button type="submit">Save entry</button>
+          <p id="entry-status" role="status"></p>
+        </form>
+      </details>
+      <details><summary>How profit and difficulty are calculated</summary>
+        <p>Profit on completion = reward value − purchase price. ROI = profit ÷ purchase price. When available, automatic estimates use the price of the regular unique as a proxy for the foil.</p>
+        <p><strong>Gamble</strong> flags selected items whose random mods or outcomes can change their value. <strong>Roll-sensitive</strong> highlights important numeric rolls or variants. <strong>Unflagged</strong> means the current rules found no signal, so check the exact roll before buying.</p>
+        <p>Reward values use unidentified jewel quotes where available. poe.watch provides those quotes and uses different prices for some item levels. When there is no level-independent quote, the app uses the lowest reliable item-level estimate. Hover over a reward value to see the price basis.</p>
+        <p>Other rewards use poe.ninja estimates, with uncorrupted prices preferred. Mageblood uses the four-flask estimate as its fallback. The optional range compares prices with the same basis.</p>
+        <p>Listing counts show how many listings back the map estimate. They do not measure completed sales or current availability. Use Official Trade to verify a listing before buying.</p>
+        <p>The difficulty score starts at 1 and adds the points for each modifier. Edit the points in <strong>Difficulty weights</strong>. Void is a red warning worth 0 points. Maps without modifier data have an unknown score.</p>
+        <p><a href="https://poe.ninja/docs/api" target="_blank" rel="noopener">poe.ninja API</a> · <a href="https://docs.poe.watch/" target="_blank" rel="noopener">poe.watch API</a> · <a href="https://www.pathofexile.com/trade" target="_blank" rel="noopener">Official Trade</a></p>
+      </details>
+    </section>
+  </main>
+  <section id="item-preview" popover="manual" role="tooltip">
+    <div id="item-preview-content"></div>
+  </section>
+  <section id="difficulty-details" popover="auto" aria-labelledby="difficulty-title" tabindex="0">
+    <div class="difficulty-panel-heading">
+      <h2 id="difficulty-title"></h2>
+      <button id="difficulty-close" type="button" aria-label="Close modifiers">×</button>
+    </div>
+    <ul id="difficulty-mods"></ul>
+  </section>
+</body>
+</html>
